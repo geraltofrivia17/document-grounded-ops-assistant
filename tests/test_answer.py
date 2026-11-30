@@ -60,6 +60,23 @@ def test_answer_without_valid_citation_is_rejected(make_pipeline) -> None:
         make_pipeline(MockGenerator(script=script)).service.ask(MILEAGE)
 
 
+@pytest.mark.parametrize("cited", [[], ["HR-999:v1.0:s1:c1"]])
+def test_conflict_without_a_valid_citation_is_rejected(make_pipeline, cited) -> None:
+    script = lambda request: reply("Two rules.", cited, "conflicting_evidence", "A vs B")  # noqa: E731
+    with pytest.raises(UnverifiableAnswer) as caught:
+        make_pipeline(MockGenerator(script=script)).service.ask("laptop return after leaving")
+    assert caught.value.stage == "validation"
+
+
+def test_empty_answer_text_is_rejected(make_pipeline) -> None:
+    def script(request):
+        return reply("  ", [request.sources[0].source_id])
+
+    with pytest.raises(InvalidModelResponse) as caught:
+        make_pipeline(MockGenerator(script=script)).service.ask(MILEAGE)
+    assert caught.value.stage == "validation"
+
+
 def test_abstention_passes_through(make_pipeline) -> None:
     script = lambda request: reply("Not covered.", [], "insufficient_evidence")  # noqa: E731
     result = make_pipeline(MockGenerator(script=script)).service.ask("What is the pension scheme?")

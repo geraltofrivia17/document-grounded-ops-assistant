@@ -47,7 +47,7 @@ class InvalidQuestion(ValueError):
 
 
 class UnverifiableAnswer(InvalidModelResponse):
-    """The model answered but none of its citations survived validation."""
+    """The model answered, or reported a conflict, but none of its citations survived validation."""
 
     category = "answer_not_verifiable"
 
@@ -255,7 +255,11 @@ class AnswerService:
 
         supplied = {item.chunk.chunk_id: item.chunk for item in search.items}
         valid, invalid, warnings = check_citations(answer.citations, supplied, self.known_ids)
-        if answer.outcome == "answered" and not valid:
+        if answer.outcome != "insufficient_evidence" and not answer.answer.strip():
+            error = InvalidModelResponse("The model returned an empty answer")
+            error.stage = "validation"
+            raise error
+        if answer.outcome != "insufficient_evidence" and not valid:
             error = UnverifiableAnswer("The answer cited no passage that was supplied to the model")
             error.stage = "validation"
             raise error

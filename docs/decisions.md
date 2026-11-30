@@ -38,7 +38,7 @@ Each entry records a decision, the alternatives considered and the evidence behi
 
 ## 2026-10-28: Structured outputs plus citation checks in code
 
-**Decision:** A strict JSON schema for the reply, followed by code that removes any cited id that is unknown or was not supplied, and that rejects an `answered` reply left with no valid citation.
+**Decision:** A strict JSON schema for the reply, followed by code that removes any cited id that is unknown or was not supplied, and that rejects an `answered` or `conflicting_evidence` reply left with no valid citation.
 **Why:** The schema guarantees the shape of the reply, not that its citations are real. Rejecting an uncited answer is safer than showing it: the client receives `answer_not_verifiable` and can retry or escalate.
 **Not covered by these checks:** whether a real, supplied passage actually supports the claim. That is measured by human review in the evaluation.
 

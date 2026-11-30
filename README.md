@@ -1,8 +1,12 @@
 # Document-Grounded Operations Assistant with Evaluation
 
-An API that answers staff questions from a versioned operations handbook. Each answer cites the passages it relies on. When the handbook doesn't cover a question the API says so, and when two documents disagree it reports both. A retrieval experiment and a frozen 60-question evaluation set measure retrieval and answer quality separately.
+An API that answers staff questions from a versioned operations handbook: it retrieves the relevant passages with embeddings and has an OpenAI model answer from them, citing the passages it relies on. When the handbook doesn't cover a question the API says so, and when two documents disagree it reports both. A retrieval experiment and a frozen 60-question evaluation set measure retrieval and answer quality separately.
 
 The handbook belongs to Fernhollow Distribution, a fictional company invented for this project: 16 documents (19 versions, one Markdown file each) covering incidents, change control, expenses, travel, security and suppliers ([data/handbook](data/handbook)).
+
+<img src="docs/images/demo_conflicting_documents.png" width="720" alt="The demo page answering 'How often will my laptop be replaced if I work hybrid?': labelled Documents disagree, it gives both rules (every 3 years in HR-203, every 4 years in OPS-105) and shows each cited passage with its document, version and section, then the request ID, timings, tokens and estimated cost.">
+
+*The demo page showing a response recorded from the running service with the OpenAI model ([docs/examples/conflict.json](docs/examples/conflict.json)): two handbook documents disagree, so the answer gives both rules and cites each one.*
 
 ## Results
 

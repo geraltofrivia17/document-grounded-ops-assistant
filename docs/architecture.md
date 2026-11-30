@@ -98,7 +98,8 @@ The reply must match a strict JSON schema with the fields `answer`, `citations`,
 | Response status is `completed` (for example, not cut off by the output token limit) | `invalid_model_response` (502) |
 | Each cited id exists in the index | The id is removed and a warning is added |
 | Each cited id was among the passages supplied for this question | The id is removed and a warning is added |
-| An `answered` reply keeps at least one valid citation | `answer_not_verifiable` (502); the text is not returned |
+| An `answered` or `conflicting_evidence` reply has answer text | `invalid_model_response` (502) |
+| An `answered` or `conflicting_evidence` reply keeps at least one valid citation | `answer_not_verifiable` (502); the text is not returned |
 | A `conflicting_evidence` reply keeps at least two citations | A warning is added |
 
 ## Errors
@@ -120,8 +121,8 @@ All errors share one body shape:
 | `provider_timeout` | 504 | No response within `timeout_seconds` |
 | `provider_auth_failed` | 502 | Key rejected |
 | `provider_bad_request` | 502 | Provider rejected the request (for example, an unknown model) |
-| `invalid_model_response` | 502 | Reply did not match the schema or was incomplete |
-| `answer_not_verifiable` | 502 | `answered` with no valid citation |
+| `invalid_model_response` | 502 | Reply did not match the schema, was incomplete or had no answer text |
+| `answer_not_verifiable` | 502 | `answered` or `conflicting_evidence` with no valid citation |
 | `internal_error` | 500 | Unexpected exception; details go to the log only |
 
 `stage` is `request`, `retrieval` (the query embedding failed), `generation` or `validation`. An abstention is never an error: it is a 200 response with `outcome = "insufficient_evidence"`.
