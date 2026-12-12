@@ -162,6 +162,9 @@ The main choices and the evidence behind them are recorded in [docs/decisions.md
 ```
 config/settings.toml        all settings; a few can be overridden by environment variables
 data/handbook/              the fictional handbook, one file per document version
+config/public_settings.toml the same settings pointed at the public benchmark corpus
+data/public/                15 GOV.UK guidance pages for the public benchmark, with manifest
+scripts/fetch_govuk.py      fetches those pages from the GOV.UK Content API
 src/ops_assistant/
     corpus.py               metadata validation and the effective-document rule
     chunking.py             section and window chunking with traceable IDs
@@ -178,4 +181,6 @@ docs/                       architecture, evaluation method, decisions, API exam
 
 ## Licence
 
-MIT
+MIT, for the code and the fictional handbook.
+
+The public benchmark documents in `data/public/` contain public sector information from GOV.UK, Crown copyright, licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). `data/public/manifest.csv` lists each page's address, last update and the date it was fetched.

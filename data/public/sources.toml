@@ -1,0 +1,65 @@
+# GOV.UK guidance pages used as a second, public corpus for an independently written benchmark.
+# Content is Crown copyright, published under the Open Government Licence v3.0.
+# Fetched with `python scripts/fetch_govuk.py`; each page becomes one document version.
+licence = "Open Government Licence v3.0"
+licence_url = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+
+[[page]]
+doc_id = "GOV-101"
+path = "/holiday-entitlement-rights"
+
+[[page]]
+doc_id = "GOV-102"
+path = "/statutory-sick-pay"
+
+[[page]]
+doc_id = "GOV-103"
+path = "/maximum-weekly-working-hours"
+
+[[page]]
+doc_id = "GOV-104"
+path = "/rest-breaks-work"
+
+[[page]]
+doc_id = "GOV-105"
+path = "/flexible-working"
+
+[[page]]
+doc_id = "GOV-106"
+path = "/time-off-for-dependants"
+
+[[page]]
+doc_id = "GOV-107"
+path = "/paternity-pay-leave"
+
+[[page]]
+doc_id = "GOV-108"
+path = "/shared-parental-leave-and-pay"
+
+[[page]]
+doc_id = "GOV-109"
+path = "/redundancy-your-rights"
+
+[[page]]
+doc_id = "GOV-110"
+path = "/handing-in-your-notice"
+
+[[page]]
+doc_id = "GOV-111"
+path = "/payslips"
+
+[[page]]
+doc_id = "GOV-112"
+path = "/national-minimum-wage-rates"
+
+[[page]]
+doc_id = "GOV-113"
+path = "/workplace-pensions"
+
+[[page]]
+doc_id = "GOV-114"
+path = "/jury-service"
+
+[[page]]
+doc_id = "GOV-115"
+path = "/tax-relief-for-employees"
