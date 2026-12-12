@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Public benchmark corpus: 15 GOV.UK guidance pages (Open Government Licence), fetched with `scripts/fetch_govuk.py`; `config/public_settings.toml` runs the assistant over them.
+- Locked public case set: `eval import` converts the independently written question spreadsheet, checks every section label against the corpus, and `eval freeze --set public` locks it before any run.
+- Public demo on AWS Lambda (`infra/terraform`, `scripts/build_lambda.py`) with a daily question limit and a monthly spend cap held in DynamoDB; the OpenAI key is read from SSM Parameter Store ([public_demo.md](public_demo.md)).
 - Fictional operations handbook: 16 documents, 19 versions, with superseded, future-dated, conflicting and externally supplied content.
 - Effective-document rule, section and window chunking with traceable IDs.
 - BM25, OpenAI embedding and hybrid (reciprocal rank fusion) retrieval.

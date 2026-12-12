@@ -8,6 +8,8 @@ The handbook belongs to Fernhollow Distribution, a fictional company invented fo
 
 *The demo page showing a response recorded from the running service with the OpenAI model ([docs/examples/conflict.json](docs/examples/conflict.json)): two handbook documents disagree, so the answer gives both rules and cites each one.*
 
+**Try it:** [public demo](https://thkfrlkqgl3tnvjyhv7qg2fhbu0drrym.lambda-url.eu-north-1.on.aws/) on AWS Lambda, limited to 50 questions a day and $1 of estimated OpenAI spend a month ([how the limits work](docs/public_demo.md)).
+
 ## Results
 
 <!-- results:start -->
@@ -165,6 +167,8 @@ data/handbook/              the fictional handbook, one file per document versio
 config/public_settings.toml the same settings pointed at the public benchmark corpus
 data/public/                15 GOV.UK guidance pages for the public benchmark, with manifest
 scripts/fetch_govuk.py      fetches those pages from the GOV.UK Content API
+scripts/build_lambda.py     builds the AWS Lambda package for the public demo
+infra/terraform/            the public demo's AWS resources
 src/ops_assistant/
     corpus.py               metadata validation and the effective-document rule
     chunking.py             section and window chunking with traceable IDs
@@ -173,6 +177,7 @@ src/ops_assistant/
     prompting.py            instructions, prompt layout, answer schema
     answer.py               the answering pipeline and citation checks
     api.py                  FastAPI service and error handling
+    budget.py               the public demo's daily and monthly limits
     evaluation/             cases, runner, scoring, reports, human review
 eval/                       development and frozen cases, run results
 tests/                      deterministic tests with mocked providers

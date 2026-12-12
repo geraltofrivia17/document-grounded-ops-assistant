@@ -9,6 +9,7 @@ response with ``outcome = "insufficient_evidence"``.
 from __future__ import annotations
 
 import logging
+import os
 import re
 import time
 import uuid
@@ -23,6 +24,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ops_assistant import __version__
 from ops_assistant.answer import AnswerResult, InvalidQuestion
+from ops_assistant.budget import Budget, LimitReached, Unlimited
 from ops_assistant.config import Settings, load_settings
 from ops_assistant.llm.base import ProviderError, ProviderNotConfigured
 from ops_assistant.logging_setup import request_id_var
@@ -47,6 +49,7 @@ STATUS_BY_CATEGORY = {
     "answer_not_verifiable": 502,
     "provider_error": 502,
     "internal_error": 500,
+    "demo_limit": 429,
 }
 
 
@@ -169,11 +172,36 @@ def error_response(category: str, message: str, stage: str = "request") -> JSONR
     return JSONResponse(status_code=STATUS_BY_CATEGORY.get(category, 500), content=body)
 
 
-def create_app(pipeline: Pipeline | None = None, settings: Settings | None = None) -> FastAPI:
+def budget_from_environment(settings: Settings) -> Budget:
+    """The public demo's limits when OPS_BUDGET_TABLE names a DynamoDB table; otherwise none."""
+    table = os.environ.get("OPS_BUDGET_TABLE")
+    if not table:
+        return Unlimited()
+    import boto3  # available on AWS Lambda; not needed anywhere else
+
+    from ops_assistant.budget import DynamoBudget
+
+    limits = settings.demo
+    return DynamoBudget(
+        boto3.client("dynamodb"),
+        table,
+        limits.daily_questions,
+        limits.monthly_budget_usd,
+        limits.worst_case_usd,
+    )
+
+
+def create_app(
+    pipeline: Pipeline | None = None,
+    settings: Settings | None = None,
+    budget: Budget | None = None,
+) -> FastAPI:
     """Build the app. Tests pass a ready pipeline; the server builds one from settings."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        if app.state.budget is None:
+            app.state.budget = budget_from_environment(settings or load_settings())
         if app.state.pipeline is None and app.state.startup_error is None:
             try:
                 app.state.pipeline = build_pipeline(settings or load_settings())
@@ -188,6 +216,7 @@ def create_app(pipeline: Pipeline | None = None, settings: Settings | None = Non
     )
     app.state.pipeline = pipeline
     app.state.startup_error = None
+    app.state.budget = budget
 
     @app.middleware("http")
     async def request_context(
@@ -234,6 +263,11 @@ def create_app(pipeline: Pipeline | None = None, settings: Settings | None = Non
     async def invalid_question(_: Request, error: InvalidQuestion) -> JSONResponse:
         return error_response(error.category, str(error))
 
+    @app.exception_handler(LimitReached)
+    async def limit_reached(_: Request, error: LimitReached) -> JSONResponse:
+        logger.info("demo limit reached", extra={"fields": {"reason": str(error)}})
+        return error_response(error.category, str(error))
+
     @app.exception_handler(ProviderError)
     async def provider_failure(_: Request, error: ProviderError) -> JSONResponse:
         logger.warning(
@@ -262,6 +296,7 @@ def create_app(pipeline: Pipeline | None = None, settings: Settings | None = Non
                 "documents": len(current.corpus.documents),
                 "excluded_versions": len(current.corpus.exclusions),
                 "chunks": len(current.chunks),
+                "limits": getattr(app.state.budget, "usage", lambda: None)(),
             }
         )
 
@@ -270,7 +305,14 @@ def create_app(pipeline: Pipeline | None = None, settings: Settings | None = Non
         current: Pipeline | None = app.state.pipeline
         if current is None:
             raise ProviderNotConfigured(app.state.startup_error or "Service is starting")
-        result = current.service.ask(body.question, body.top_k)
+        limits: Budget = app.state.budget or Unlimited()
+        limits.reserve()
+        try:
+            result = current.service.ask(body.question, body.top_k)
+        except InvalidQuestion:
+            limits.settle(0.0)  # rejected before any model call
+            raise
+        limits.settle(result.cost_usd)
         logger.info(
             "ask",
             extra={

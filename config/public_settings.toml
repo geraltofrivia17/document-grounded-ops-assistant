@@ -49,6 +49,15 @@ reasoning_effort = ""
 max_question_chars = 500
 min_question_chars = 3
 
+# Limits for the public demo. They apply only when the environment variable OPS_BUDGET_TABLE
+# names the DynamoDB table that holds the counters (see docs/public_demo.md). worst_case_usd is reserved
+# for each question before it is answered: at the gpt-6-luna prices below it covers 6,000 input
+# and 2,800 output tokens, against an output limit of 800 tokens per answer.
+[demo]
+daily_questions = 50
+monthly_budget_usd = 1.00
+worst_case_usd = 0.002
+
 # US dollars per million tokens, standard tier. Checked on 28 October 2026 at
 # https://developers.openai.com/api/docs/pricing. The embedding price is derived
 # from the embeddings guide figure of 62,500 pages per dollar at 800 tokens per page.

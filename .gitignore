@@ -9,3 +9,9 @@ dist/
 .env
 # Embedding cache: rebuilt by `python -m ops_assistant index`.
 data/index/
+# Lambda package (scripts/build_lambda.py) and Terraform working files
+build/
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/tfplan

@@ -81,8 +81,11 @@ function text(tag, value, cls) { const el = document.createElement(tag); el.text
 async function checkHealth() {
   try {
     const r = await fetch("/health"); const h = await r.json();
+    const limits = h.limits
+      ? ` · ${Math.max(0, h.limits.daily_questions - h.limits.questions_today)} of ${h.limits.daily_questions} demo questions left today`
+      : "";
     $("health").textContent = r.ok
-      ? `Service ok · ${h.documents} documents in force on ${h.as_of} · ${h.retrieval_mode} retrieval · ${h.provider} (${h.model})`
+      ? `Service ok · ${h.documents} documents in force on ${h.as_of} · ${h.retrieval_mode} retrieval · ${h.provider} (${h.model})${limits}`
       : `Service unavailable: ${h.reason}`;
   } catch { $("health").textContent = "Service not reachable"; }
 }
@@ -125,7 +128,7 @@ async function ask() {
     const d = await r.json();
     if (r.ok) showAnswer(d); else showError(d.error, r.headers.get("X-Request-ID"));
   } catch (e) { showError({ category: "network_error", message: String(e), stage: "browser" }); }
-  finally { $("ask").disabled = false; }
+  finally { $("ask").disabled = false; checkHealth(); }
 }
 
 $("ask").addEventListener("click", ask);

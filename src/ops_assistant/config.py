@@ -69,6 +69,20 @@ class ApiSettings(_Frozen):
     min_question_chars: int = Field(ge=1)
 
 
+class DemoSettings(_Frozen):
+    """Limits for the public demo; they apply only when OPS_BUDGET_TABLE names a DynamoDB table."""
+
+    daily_questions: int = Field(ge=1)
+    monthly_budget_usd: float = Field(gt=0)
+    worst_case_usd: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _one_question_fits(self) -> DemoSettings:
+        if self.worst_case_usd > self.monthly_budget_usd:
+            raise ValueError("worst_case_usd must not exceed monthly_budget_usd")
+        return self
+
+
 class ModelPrice(_Frozen):
     input: float = Field(ge=0)
     cached_input: float = Field(ge=0)
@@ -87,6 +101,7 @@ class Settings(_Frozen):
     embedding: EmbeddingSettings
     generation: GenerationSettings
     api: ApiSettings
+    demo: DemoSettings
     pricing: PricingSettings
     root: Path = PROJECT_ROOT
 
@@ -118,6 +133,8 @@ ENV_OVERRIDES = {
     "OPS_MODEL": ("generation", "model"),
     "OPS_RETRIEVAL_MODE": ("retrieval", "mode"),
     "OPS_TIMEOUT_SECONDS": ("generation", "timeout_seconds"),
+    # On AWS Lambda only /tmp is writable (see lambda_start.py).
+    "OPS_EMBEDDING_CACHE_DIR": ("embedding", "cache_dir"),
 }
 
 
