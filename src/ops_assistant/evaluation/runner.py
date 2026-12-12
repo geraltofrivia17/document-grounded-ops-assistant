@@ -30,6 +30,7 @@ from ops_assistant.chunking import Strategy, chunk_corpus
 from ops_assistant.config import RetrievalMode, Settings
 from ops_assistant.corpus import load_effective_corpus
 from ops_assistant.evaluation.cases import (
+    LOCKED_SETS,
     CaseSet,
     EvalCase,
     cases_path,
@@ -101,7 +102,7 @@ def _run_dir(results_dir: Path, kind: str, case_set: str, label: str) -> Path:
 
 def _load_set(settings: Settings, case_set: CaseSet) -> tuple[list[EvalCase], str]:
     path = cases_path(settings.root / "eval", case_set)
-    digest = check_freeze(path) if case_set == "frozen" else file_hash(path)
+    digest = check_freeze(path) if case_set in LOCKED_SETS else file_hash(path)
     return load_cases(path), digest
 
 
@@ -206,7 +207,7 @@ def run_answers(
         "case_set": options.case_set,
         "cases_file": f"eval/{options.case_set}_cases.jsonl",
         "cases_file_sha256": digest,
-        "frozen_check_passed": options.case_set == "frozen",
+        "frozen_check_passed": options.case_set in LOCKED_SETS,
         "cases_planned": len(cases),
         "cases_run": len(records),
         "retrieval_mode": options.mode,

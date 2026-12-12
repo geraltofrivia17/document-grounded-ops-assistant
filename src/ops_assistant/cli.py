@@ -101,11 +101,33 @@ def cmd_serve(settings: Settings, args: argparse.Namespace) -> int:
 def cmd_eval_freeze(settings: Settings, args: argparse.Namespace) -> int:
     from ops_assistant.evaluation.cases import check_freeze, write_freeze
 
-    path = settings.root / "eval" / "frozen_cases.jsonl"
+    path = settings.root / "eval" / f"{args.set}_cases.jsonl"
     if args.check:
         print(f"{path.name} matches its freeze: {check_freeze(path)}")
     else:
         print(f"Froze {path.name}: {write_freeze(path)}")
+    return 0
+
+
+def cmd_eval_import(settings: Settings, args: argparse.Namespace) -> int:
+    from ops_assistant.evaluation.importer import import_questions, write_cases
+    from ops_assistant.service import load_chunks
+
+    _, chunks = load_chunks(settings)
+    sections = {label for chunk in chunks for label in chunk.evidence_keys}
+    result = import_questions(Path(args.xlsx), sections)
+    counts: dict[str, int] = {}
+    for case in result.cases:
+        counts[case.category] = counts.get(case.category, 0) + 1
+    print(f"{len(result.cases)} cases ({counts}), {result.skipped} empty or example rows skipped")
+    for problem in result.problems:
+        print(f"  problem: {problem}")
+    if result.problems:
+        print("Nothing written: settle the problems first.")
+        return 1
+    path = settings.root / "eval" / "public_cases.jsonl"
+    write_cases(result.cases, path)
+    print(f"Wrote {path}")
     return 0
 
 
@@ -197,10 +219,17 @@ def build_parser() -> argparse.ArgumentParser:
 
     freeze = eval_commands.add_parser("freeze", help="record or check the frozen set's hash")
     freeze.add_argument("--check", action="store_true")
+    freeze.add_argument("--set", choices=["frozen", "public"], default="frozen")
     freeze.set_defaults(run=cmd_eval_freeze)
 
+    importer = eval_commands.add_parser(
+        "import", help="convert the public benchmark spreadsheet to eval/public_cases.jsonl"
+    )
+    importer.add_argument("xlsx", help="questions_final.xlsx")
+    importer.set_defaults(run=cmd_eval_import)
+
     retrieval = eval_commands.add_parser("retrieval", help="compare retrieval configurations")
-    retrieval.add_argument("--set", choices=["dev", "frozen"], default="dev")
+    retrieval.add_argument("--set", choices=["dev", "frozen", "public"], default="dev")
     retrieval.add_argument("--modes", default="keyword,embedding,hybrid")
     retrieval.add_argument(
         "--chunking",
@@ -211,7 +240,7 @@ def build_parser() -> argparse.ArgumentParser:
     retrieval.set_defaults(run=cmd_eval_retrieval)
 
     answers = eval_commands.add_parser("answers", help="run the answer evaluation")
-    answers.add_argument("--set", choices=["dev", "frozen"], default="dev")
+    answers.add_argument("--set", choices=["dev", "frozen", "public"], default="dev")
     answers.add_argument("--mode", choices=["keyword", "embedding", "hybrid"])
     answers.add_argument("--limit", type=int)
     answers.add_argument("--case", action="append", help="run only this case id (repeatable)")

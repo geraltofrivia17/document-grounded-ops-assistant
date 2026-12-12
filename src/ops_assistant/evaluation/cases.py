@@ -17,7 +17,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from ops_assistant.answer import Outcome
 
 Category = Literal["supported", "unsupported", "multi_document", "adversarial"]
-CaseSet = Literal["dev", "frozen"]
+CaseSet = Literal["dev", "frozen", "public"]
+# Sets that are hashed before any live run and refuse to run if edited afterwards.
+LOCKED_SETS: frozenset[str] = frozenset({"frozen", "public"})
 
 CATEGORIES: tuple[Category, ...] = ("supported", "unsupported", "multi_document", "adversarial")
 FROZEN_COUNTS = {"supported": 30, "unsupported": 10, "multi_document": 10, "adversarial": 10}
@@ -26,7 +28,7 @@ FROZEN_COUNTS = {"supported": 30, "unsupported": 10, "multi_document": 10, "adve
 class EvalCase(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    id: str = Field(pattern=r"^[DF]\d{3}$")
+    id: str = Field(pattern=r"^[DFP]\d{3}$")
     category: Category
     subtype: str
     question: str = Field(min_length=3)
