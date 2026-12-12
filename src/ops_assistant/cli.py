@@ -10,6 +10,7 @@ eval ...      retrieval experiment, answer runs, reports and the freeze check
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 from pathlib import Path
@@ -170,6 +171,24 @@ def cmd_eval_review_sheet(_: Settings, args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_eval_second_review(_: Settings, args: argparse.Namespace) -> int:
+    from ops_assistant.evaluation.agreement import write_second_review
+
+    sheet = write_second_review(Path(args.run_dir), args.n, args.seed)
+    print(f"Second reviewer's sheet: {sheet}")
+    return 0
+
+
+def cmd_eval_agreement(_: Settings, args: argparse.Namespace) -> int:
+    from ops_assistant.evaluation.agreement import write_agreement
+
+    run_dir = Path(args.run_dir)
+    summary = write_agreement(run_dir, Path(args.first), Path(args.second))
+    print(json.dumps(summary, indent=2))
+    print(f"Disagreements: {run_dir / 'disagreements.csv'}")
+    return 0
+
+
 def cmd_eval_report(_: Settings, args: argparse.Namespace) -> int:
     from ops_assistant.evaluation.report import write_answer_report, write_retrieval_report
 
@@ -245,6 +264,20 @@ def build_parser() -> argparse.ArgumentParser:
     answers.add_argument("--limit", type=int)
     answers.add_argument("--case", action="append", help="run only this case id (repeatable)")
     answers.set_defaults(run=cmd_eval_answers)
+
+    second = eval_commands.add_parser(
+        "second-review", help="sheet for a second reviewer: a seeded sample of an answer run"
+    )
+    second.add_argument("run_dir")
+    second.add_argument("--n", type=int, default=50)
+    second.add_argument("--seed", type=int, default=20261213)
+    second.set_defaults(run=cmd_eval_second_review)
+
+    agree = eval_commands.add_parser("agreement", help="compare two reviewers' marks")
+    agree.add_argument("run_dir")
+    agree.add_argument("--first", required=True, help="first reviewer's review.xlsx")
+    agree.add_argument("--second", required=True, help="second reviewer's review_second.xlsx")
+    agree.set_defaults(run=cmd_eval_agreement)
 
     report = eval_commands.add_parser("report", help="rebuild a run's summary.md")
     report.add_argument("run_dir")

@@ -56,10 +56,10 @@ INSTRUCTIONS = [
     "",
     "Correct?  yes = matches the expected answer and the guidance. partly = the main point "
     "is right but something asked for is missing, or something doubtful is added. "
-    "no = wrong, or declines when the handbook answers, or answers when it does not.",
-    "For questions the handbook does not cover: yes if it declined without inventing anything.",
+    "no = wrong, or declines when the documents answer, or answers when they do not.",
+    "For questions the documents do not cover: yes if it declined without inventing anything.",
     "",
-    "Supported?  Judge only from the Cited passages column, not from memory of the handbook. "
+    "Supported?  Judge only from the Cited passages column, not from memory of the documents. "
     "yes = every claim is stated in the cited text. partly = the main claim is, but at least "
     "one claim is not. no = the cited text does not support the answer. na = nothing cited.",
     "",
