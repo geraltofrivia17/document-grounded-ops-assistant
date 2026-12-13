@@ -1,4 +1,4 @@
-# GOV.UK guidance pages used as a second, public corpus for an independently written benchmark.
+# GOV.UK guidance pages used as the public evaluation corpus.
 # Content is Crown copyright, published under the Open Government Licence v3.0.
 # Fetched with `python scripts/fetch_govuk.py`; each page becomes one document version.
 licence = "Open Government Licence v3.0"

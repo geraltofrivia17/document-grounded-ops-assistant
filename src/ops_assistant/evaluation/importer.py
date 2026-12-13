@@ -1,7 +1,6 @@
-"""Turn the independently written benchmark spreadsheet into evaluation cases.
+"""Turn the public benchmark spreadsheet into evaluation cases.
 
-The questions were written by someone other than the author, from the public documents only.
-This module changes their format, never their content: categories become the evaluation
+This module changes the format without changing question wording. Categories become the evaluation
 categories, section labels are checked against the corpus, and every problem is reported so it
 can be settled before the file is frozen.
 """

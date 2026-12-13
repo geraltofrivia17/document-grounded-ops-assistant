@@ -287,3 +287,20 @@ def test_publish_replaces_only_the_results_block(settings: Settings, tmp_path: P
     assert "old" not in text and "| supported | 3 |" in text
     assert "Answerable questions declined" in text
     assert (tmp_path / "docs" / "results" / "answers.md").exists()
+
+
+def test_public_run_cannot_replace_handbook_results(tmp_path: Path) -> None:
+    from ops_assistant.evaluation.publish import END, START, publish
+
+    public_run = tmp_path / "public"
+    public_run.mkdir()
+    (public_run / "run.json").write_text('{"case_set": "public"}', encoding="utf-8")
+    readme = tmp_path / "README.md"
+    original = f"# Results\n\n{START}\nHandbook baseline\n{END}\n"
+    readme.write_text(original, encoding="utf-8")
+
+    with pytest.raises(ValueError, match="README publisher is for the handbook evaluation"):
+        publish(readme, public_run, tmp_path / "retrieval")
+
+    assert readme.read_text(encoding="utf-8") == original
+    assert not (tmp_path / "docs").exists()

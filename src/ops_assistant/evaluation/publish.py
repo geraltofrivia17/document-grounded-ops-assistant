@@ -198,6 +198,14 @@ def publish(
     eval_dir: Path | None = None,
     compare_runs: tuple[Path, ...] = (),
 ) -> None:
+    for run in (answer_run, retrieval_run, *compare_runs):
+        metadata = json.loads((run / "run.json").read_text(encoding="utf-8"))
+        if metadata.get("case_set") == "public":
+            raise ValueError(
+                "The README publisher is for the handbook evaluation. "
+                "Use eval report for GOV.UK runs and retain their separate provenance."
+            )
+
     text = readme.read_text(encoding="utf-8")
     if START not in text or END not in text:
         raise ValueError(f"{readme.name} has no results markers")

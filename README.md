@@ -47,6 +47,21 @@ Response time (embedding): median 2453 ms, 95th percentile 4476 ms. Costs are es
 
 <!-- results:end -->
 
+### GOV.UK evaluation baseline
+
+A separate run on 13 December 2026 tested the assistant on 15 GOV.UK guidance pages. A language model drafted all 200 questions and their reference answers from those pages. The case file was locked before the run (`af127f546c9b`), which used `gpt-6-luna` and embedding retrieval at commit `706dfdf`.
+
+| Measure | Result |
+|---|---:|
+| At least one labelled evidence section retrieved in the top five | 146/155 (94.2%) |
+| Mean evidence recall at five on questions requiring multiple documents | 0.55 |
+| Expected response outcome matched | 194/200 (97.0%) |
+| Strict automatic answer check passed | 108/200 (54.0%) |
+
+The strict check includes literal key-fact matching. It can reject an equivalent answer such as “26-week reference period” when the reference expects “26 weeks.” Multi-document recall measures the average share of required sections retrieved for each question.
+
+The same AI assistant marked the 200 responses and repeated the marking on a 50-case sample for error analysis. The human review above applies to the earlier fictional-handbook run. See the [baseline method and provenance](docs/evaluation.md#govuk-baseline).
+
 ## What it does
 
 - **Uses only the versions in force.** For each document, the version in force on the configured date is selected. Superseded and future-dated versions are never indexed, so the model can't see or cite them.

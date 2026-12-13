@@ -301,14 +301,15 @@ def answer_summary(
     info, cases = load_run(run_dir, eval_dir)
     scored = score_records(load_records(run_dir), cases)
     ok_records = [record for _, record, score in scored if score is not None]
+    review_heading = "Answer review" if info["case_set"] == "public" else "Human review"
     parts = [
         f"# Answer evaluation: {run_dir.name}",
         "## Run details",
         _run_details(info, ANSWER_RUN_KEYS),
         "## Results by category",
         "Passed (auto): the expected outcome, every key fact present and no forbidden phrase. "
-        "Evidence columns cover cases with labelled evidence. This is an automatic check; "
-        "the human review section records whether answers are supported by their citations.",
+        "Evidence columns cover cases with labelled evidence. This is an automatic check. "
+        f"The {review_heading.lower()} section, when present, records citation support.",
         category_table(scored),
         "## Outcomes",
         confusion_table(scored),
@@ -319,7 +320,7 @@ def answer_summary(
         failure_table(scored),
     ]
     if review_path is not None:
-        parts += ["## Human review", human_review_summary(review_path, scored)]
+        parts += [f"## {review_heading}", human_review_summary(review_path, scored)]
     return "\n\n".join(parts) + "\n"
 
 
