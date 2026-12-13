@@ -49,13 +49,13 @@ Response time (embedding): median 2453 ms, 95th percentile 4476 ms. Costs are es
 
 ### GOV.UK benchmark
 
-A second test set covers 15 GOV.UK guidance pages on pay and working rights ([data/public](data/public)): 200 questions with reference answers and evidence labels, prepared from those pages for this project and locked by hash before any answer was generated (`af127f546c9b`). The figures below are the system's own measurements with `gpt-6-luna` and embedding retrieval; these answers were not reviewed by hand (the hand-reviewed result above is for the handbook).
+A second test set covers 15 GOV.UK guidance pages on pay and working rights ([data/public](data/public)): 200 questions with reference answers and evidence labels, written from those pages for this project and locked by hash before any answer was generated (`af127f546c9b`). The questions are not independent: they were not written by an outside party, so they may suit this system better than an external test would. The figures below are the system's own measurements with `gpt-6-luna` and embedding retrieval; these answers were not reviewed by hand (the hand-reviewed result above is for the handbook).
 
 | Measure | Run 1 | Run 2 (after the fix below) |
 |---|---:|---:|
-| At least one labelled evidence section in the top five | 146/155 (94%) | 146/155 (94%) |
+| Retrieval hit rate: at least one labelled evidence section in the top five | 146/155 (94%) | 146/155 (94%) |
 | Share of required sections found, questions needing two documents | 0.55 | 0.55 |
-| Answered or declined as expected | 194/200 (97%) | 188/200 (94%) |
+| Outcome matched: answered or declined as expected (not a check of correctness) | 194/200 (97%) | 188/200 (94%) |
 | Strict automatic check (outcome, every key fact verbatim) | 108/200 (54%) | 101/200 (51%) |
 | Answers naming the handbook's fictional company | 7 | 0 |
 | Median response time | 1.2 s | 1.4 s |

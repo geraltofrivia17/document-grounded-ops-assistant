@@ -46,7 +46,7 @@ The frozen set was revised once before it was used: see the 28 October 2026 entr
 
 ## GOV.UK benchmark
 
-The public case set uses 15 GOV.UK guidance pages listed in [the source manifest](../data/public/manifest.csv). Its 200 questions, reference answers and evidence labels were prepared from that snapshot for this project; they are not an independent, externally written set, although commit `706dfdf` describes them as "written independently". The case file was locked before any answer was generated, with SHA-256 `af127f546c9b99979001307efe98e1f379ed6864cd48a8a30853c69f9d634bbe`, and the runner refuses to use it if the hash changes.
+The public case set uses 15 GOV.UK guidance pages listed in [the source manifest](../data/public/manifest.csv). Its 200 questions, reference answers and evidence labels were written from that snapshot for this project; they are not an independent, externally written set, so they may suit the system better than an outside test would, although commit `706dfdf` describes them as "written independently". The case file was locked before any answer was generated, with SHA-256 `af127f546c9b99979001307efe98e1f379ed6864cd48a8a30853c69f9d634bbe`, and the runner refuses to use it if the hash changes.
 
 Both runs used `config/public_settings.toml`, embedding retrieval with five passages per question, `gpt-6-luna` as reported by the API, and corpus fingerprint `96bc7494fde8ec99`:
 
