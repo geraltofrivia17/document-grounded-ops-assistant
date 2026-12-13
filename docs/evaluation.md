@@ -46,7 +46,7 @@ The frozen set was revised once before it was used: see the 28 October 2026 entr
 
 ## GOV.UK benchmark
 
-The public case set uses 15 GOV.UK guidance pages listed in [the source manifest](../data/public/manifest.csv). Its 200 questions, reference answers and evidence labels were written from that snapshot for this project; they are not an independent, externally written set, so they may suit the system better than an outside test would, although commit `706dfdf` describes them as "written independently". The case file was locked before any answer was generated, with SHA-256 `af127f546c9b99979001307efe98e1f379ed6864cd48a8a30853c69f9d634bbe`, and the runner refuses to use it if the hash changes.
+The public case set uses 15 GOV.UK guidance pages listed in [the source manifest](../data/public/manifest.csv). Its 200 questions, reference answers and evidence labels were drafted with a language model from that snapshot for this project; they are not an independent, externally written set, so they may suit the system better than an outside test would, although the messages of commits `69ce299` and `706dfdf` describe them as "independently written". The case file was locked before any answer was generated, with SHA-256 `af127f546c9b99979001307efe98e1f379ed6864cd48a8a30853c69f9d634bbe`, and the runner refuses to use it if the hash changes.
 
 Both runs used `config/public_settings.toml`, embedding retrieval with five passages per question, `gpt-6-luna` as reported by the API, and corpus fingerprint `96bc7494fde8ec99`:
 
@@ -105,6 +105,8 @@ python -m ops_assistant eval report eval/results/<run> --review eval/results/<ru
 This also writes `review_marks.csv` beside the workbook, so the judgements can be read and compared in plain text.
 
 The report shows reviewed correctness and support by category, and how often the automatic check agrees with the reviewer.
+
+`eval second-review` and `eval agreement` support a second, blind reviewer on a seeded sample. No second review has been carried out yet.
 
 ## Procedure
 

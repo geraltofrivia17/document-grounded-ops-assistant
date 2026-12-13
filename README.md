@@ -14,7 +14,7 @@ The handbook belongs to Fernhollow Distribution, a fictional company invented fo
 
 <!-- results:start -->
 
-Frozen evaluation set: 60 questions, run on 28 October 2026 with `gpt-6-luna` and embedding retrieval (answers reviewed by hand; case file `73d9b0f6b1f1`, commit `61317ad`). Full tables: [answers](docs/results/answers.md), [retrieval](docs/results/retrieval.md).
+Frozen evaluation set: 60 questions, run on 28 October 2026 with `gpt-6-luna` and embedding retrieval (answers reviewed by hand by the author; case file `73d9b0f6b1f1`, commit `61317ad`). Full tables: [answers](docs/results/answers.md), [retrieval](docs/results/retrieval.md).
 
 | Category | Questions | Passed automatic check | Correct (human review) | Supported by its citations (human review) |
 |---|---|---|---|---|
@@ -49,12 +49,12 @@ Response time (embedding): median 2453 ms, 95th percentile 4476 ms. Costs are es
 
 ### GOV.UK benchmark
 
-A second test set covers 15 GOV.UK guidance pages on pay and working rights ([data/public](data/public)): 200 questions with reference answers and evidence labels, written from those pages for this project and locked by hash before any answer was generated (`af127f546c9b`). The questions are not independent: they were not written by an outside party, so they may suit this system better than an external test would. The figures below are the system's own measurements with `gpt-6-luna` and embedding retrieval; these answers were not reviewed by hand (the hand-reviewed result above is for the handbook).
+A second test set covers 15 GOV.UK guidance pages on pay and working rights ([data/public](data/public)): 200 questions with reference answers and evidence labels, drafted with a language model from those pages for this project and locked by hash before any answer was generated (`af127f546c9b`). The questions are not independent: they were not written by an outside party, so they may suit this system better than an external test would. The figures below are the system's own measurements with `gpt-6-luna` and embedding retrieval; these answers were not reviewed by hand (the hand-reviewed result above is for the handbook).
 
 | Measure | Run 1 | Run 2 (after the fix below) |
 |---|---:|---:|
-| Retrieval hit rate: at least one labelled evidence section in the top five | 146/155 (94%) | 146/155 (94%) |
-| Share of required sections found, questions needing two documents | 0.55 | 0.55 |
+| Retrieval hit rate: at least one labelled evidence section in the top five (155 questions with labelled evidence) | 146/155 (94%) | 146/155 (94%) |
+| Share of required sections found, 30 questions needing two documents | 0.55 | 0.55 |
 | Outcome matched: answered or declined as expected (not a check of correctness) | 194/200 (97%) | 188/200 (94%) |
 | Strict automatic check (outcome, every key fact verbatim) | 108/200 (54%) | 101/200 (51%) |
 | Answers naming the handbook's fictional company | 7 | 0 |
@@ -152,7 +152,7 @@ Retrieval and answers are scored separately:
 
 - **Retrieval:** hit rate, recall of the required sections, and mean reciprocal rank at k = 5, over every retrieval configuration.
 - **Answers (automatic):** the right outcome, every key fact present, no forbidden phrase, and citations that point to a relevant section.
-- **Answers (human):** a person marks each frozen answer as correct or not, and records whether its cited passages actually support it. A citation can point to a real passage that doesn't support the claim; ID validation can't detect that.
+- **Answers (human):** the author marks each frozen answer as correct or not, and records whether its cited passages actually support it. A citation can point to a real passage that doesn't support the claim; ID validation can't detect that.
 
 ```powershell
 python -m ops_assistant eval retrieval --set dev
@@ -175,7 +175,7 @@ The main choices and the evidence behind them are recorded in [docs/decisions.md
 
 ## Limitations
 
-- The handbook and both question sets were written for this project. Sixty cases show how the system behaves on these categories; they don't establish accuracy on real staff questions.
+- The handbook and all three question sets were written for this project. Sixty cases show how the system behaves on these categories; they don't establish accuracy on real staff questions. The 200 GOV.UK answers were checked automatically, not by hand.
 - The automatic answer check matches expected facts as text. The human review is the reference for correctness and support.
 - The prompt rules and the delimiting of source text reduce, but don't eliminate, the risk from instructions hidden in documents.
 - One model and one provider were evaluated, at the prices and model versions recorded with each run.

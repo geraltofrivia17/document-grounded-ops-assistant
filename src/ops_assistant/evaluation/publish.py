@@ -130,7 +130,7 @@ def results_block(
     totals = [r["total_ms"] for r in records]
     model = ", ".join(info["models_reported"]) or info["model_configured"]
     commit = str(info["git"]["commit"])[:7]
-    reviewed = "answers reviewed by hand" if review else "automatic checks only"
+    reviewed = "answers reviewed by hand by the author" if review else "automatic checks only"
     parts = [
         START,
         f"Frozen evaluation set: {info['cases_run']} questions, run on "

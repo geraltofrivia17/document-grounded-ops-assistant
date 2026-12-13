@@ -5,7 +5,7 @@ Each entry records a decision, the alternatives considered and the evidence behi
 ## 2026-10-28: OpenAI as the model provider, behind an interface
 
 **Decision:** OpenAI for generation (Responses API) and embeddings, behind `llm/base.py` so that another provider can be added as one module.
-**Why:** It is one of the providers most often named in UK AI engineering adverts, and its models are also offered through Azure. The interface keeps the answering pipeline and the tests independent of any one SDK.
+**Why:** The Responses API can require output that matches a strict JSON schema, and the same models are offered through Azure. The interface keeps the answering pipeline and the tests independent of any one SDK.
 **Alternatives:** Anthropic Claude (equally suitable technically), and a local model (no cost per call, but much slower on CPU and a large dependency).
 
 ## 2026-10-28: OpenAI embeddings rather than a local sentence-transformer
