@@ -1,0 +1,42 @@
+{
+  "kind": "retrieval",
+  "created_utc": "20261213T122124Z",
+  "case_set": "public",
+  "cases_file": "eval/public_cases.jsonl",
+  "cases_file_sha256": "af127f546c9b99979001307efe98e1f379ed6864cd48a8a30853c69f9d634bbe",
+  "cases_scored": 155,
+  "modes": [
+    "keyword",
+    "embedding",
+    "hybrid"
+  ],
+  "chunkings": [
+    "section-160-40"
+  ],
+  "k": 5,
+  "keyword_stemming": true,
+  "hybrid_candidates": 20,
+  "rrf_k": 60,
+  "embedding_model": "text-embedding-3-small",
+  "query_embedding_calls": {
+    "calls": 155,
+    "median_ms": 159.9,
+    "p95_ms": 193.1,
+    "max_ms": 540.7,
+    "retries": 0,
+    "tokens": 3136
+  },
+  "corpus_as_of": "2026-12-12",
+  "corpus_fingerprint": "96bc7494fde8ec99",
+  "git": {
+    "commit": "706dfdfd2ab73666fad79e2b1e8c2e8f15a40944",
+    "uncommitted_changes": false
+  },
+  "versions": {
+    "python": "3.13.16",
+    "ops-assistant": "0.1.0",
+    "openai": "3.40.0",
+    "numpy": "2.5.4"
+  },
+  "platform": "Windows-11-10.0.26320-SP0"
+}

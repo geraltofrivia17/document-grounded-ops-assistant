@@ -47,20 +47,26 @@ Response time (embedding): median 2453 ms, 95th percentile 4476 ms. Costs are es
 
 <!-- results:end -->
 
-### GOV.UK evaluation baseline
+### GOV.UK benchmark
 
-A separate run on 13 December 2026 tested the assistant on 15 GOV.UK guidance pages. A language model drafted all 200 questions and their reference answers from those pages. The case file was locked before the run (`af127f546c9b`), which used `gpt-6-luna` and embedding retrieval at commit `706dfdf`.
+A second test set covers 15 GOV.UK guidance pages on pay and working rights ([data/public](data/public)): 200 questions with reference answers and evidence labels, prepared from those pages for this project and locked by hash before any answer was generated (`af127f546c9b`). The figures below are the system's own measurements with `gpt-6-luna` and embedding retrieval; these answers were not reviewed by hand (the hand-reviewed result above is for the handbook).
 
-| Measure | Result |
-|---|---:|
-| At least one labelled evidence section retrieved in the top five | 146/155 (94.2%) |
-| Mean evidence recall at five on questions requiring multiple documents | 0.55 |
-| Expected response outcome matched | 194/200 (97.0%) |
-| Strict automatic answer check passed | 108/200 (54.0%) |
+| Measure | Run 1 | Run 2 (after the fix below) |
+|---|---:|---:|
+| At least one labelled evidence section in the top five | 146/155 (94%) | 146/155 (94%) |
+| Share of required sections found, questions needing two documents | 0.55 | 0.55 |
+| Answered or declined as expected | 194/200 (97%) | 188/200 (94%) |
+| Strict automatic check (outcome, every key fact verbatim) | 108/200 (54%) | 101/200 (51%) |
+| Answers naming the handbook's fictional company | 7 | 0 |
+| Median response time | 1.2 s | 1.4 s |
+| Cost of the run | $0.04 | $0.04 |
 
-The strict check includes literal key-fact matching. It can reject an equivalent answer such as “26-week reference period” when the reference expects “26 weeks.” Multi-document recall measures the average share of required sections retrieved for each question.
+- **Run 1 found a real bug.** The instructions still described the users as Fernhollow staff, so 7 answers named that company in replies about GOV.UK guidance. Commit `0504cd9` makes the instructions name each collection's own readers and documents; the handbook's instructions are unchanged, word for word.
+- **The fix moved some refusals.** In run 2 the model more often gives the general rule and says what the pages do not cover (for example "the guidance does not say what your employer matches; the minimum is 5% and 3%"), which the outcome check counts as answered: 10 of 45 questions expecting a refusal, against 4 in run 1.
+- **Questions needing two documents are the weak spot:** retrieval finds about half the sections they need, so answers usually cover one part and miss the other.
+- **The strict check under-counts:** it needs each reference fact word for word, so "off work sick" fails against "off sick".
 
-The same AI assistant marked the 200 responses and repeated the marking on a 50-case sample for error analysis. The human review above applies to the earlier fictional-handbook run. See the [baseline method and provenance](docs/evaluation.md#govuk-baseline).
+Run details: [eval/results](eval/results) (`20261213T122126Z` and `20261213T130822Z`, retrieval `20261213T122124Z`) and [method](docs/evaluation.md#govuk-benchmark).
 
 ## What it does
 

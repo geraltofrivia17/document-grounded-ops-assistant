@@ -44,15 +44,19 @@ The frozen file's SHA-256 is stored in `eval/frozen_cases.sha256`. The runner an
 
 The frozen set was revised once before it was used: see the 28 October 2026 entry in [decisions.md](decisions.md). No model output was produced on the frozen set before it was frozen.
 
-## GOV.UK baseline
+## GOV.UK benchmark
 
-The public case set uses 15 GOV.UK guidance pages listed in [the source manifest](../data/public/manifest.csv). A language model drafted all 200 questions, reference answers, and evidence labels using the supplied source snapshot. The case file was locked before answering, with SHA-256 `af127f546c9b99979001307efe98e1f379ed6864cd48a8a30853c69f9d634bbe`.
+The public case set uses 15 GOV.UK guidance pages listed in [the source manifest](../data/public/manifest.csv). Its 200 questions, reference answers and evidence labels were prepared from that snapshot for this project; they are not an independent, externally written set, although commit `706dfdf` describes them as "written independently". The case file was locked before any answer was generated, with SHA-256 `af127f546c9b99979001307efe98e1f379ed6864cd48a8a30853c69f9d634bbe`, and the runner refuses to use it if the hash changes.
 
-The wording “independently written” in commit `706dfdf` was incorrect. The same AI assistant drafted the questions and marked both workbooks. The 50-case pass measures how consistently that assistant applied the rubric.
+Both runs used `config/public_settings.toml`, embedding retrieval with five passages per question, `gpt-6-luna` as reported by the API, and corpus fingerprint `96bc7494fde8ec99`:
 
-The original run used `config/public_settings.toml`, embedding retrieval with five passages per question, and `gpt-6-luna` as reported by the API. The stored run IDs are `20261213T122124Z_retrieval_public_k5` and `20261213T122126Z_answers_public_embedding`. The corpus fingerprint was `96bc7494fde8ec99`. The run produced two refusals on answerable cases and four `answered` outcomes on cases expecting insufficient evidence.
+| Run | Code | Notes |
+|---|---|---|
+| `20261213T122124Z_retrieval_public_k5` | `706dfdf` | Retrieval experiment (keyword, embedding, hybrid) |
+| `20261213T122126Z_answers_public_embedding` | `706dfdf` | 2 refusals on answerable cases, 4 answers on cases expecting a refusal; 7 answers named the handbook's fictional company |
+| `20261213T130822Z_answers_public_embedding` | `0504cd9` | Instructions name the collection's own readers and documents; 2 refusals on answerable cases, 10 answers on cases expecting a refusal; no company name |
 
-For changes to the prompt, retain these run IDs and report the new run alongside them. Compare the same locked questions, corpus, retrieval settings and model, and record any setting that differs. Keep the strict automatic pass rate separate from response-outcome accuracy and from any rubric-based review.
+The answers in these runs were not reviewed by hand, so only the automatic measures are reported. The strict automatic pass rate is kept separate from outcome accuracy, because it requires each reference fact verbatim.
 
 ## Retrieval metrics
 

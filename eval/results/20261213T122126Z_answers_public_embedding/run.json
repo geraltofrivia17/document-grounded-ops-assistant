@@ -1,0 +1,38 @@
+{
+  "kind": "answers",
+  "created_utc": "20261213T122126Z",
+  "case_set": "public",
+  "cases_file": "eval/public_cases.jsonl",
+  "cases_file_sha256": "af127f546c9b99979001307efe98e1f379ed6864cd48a8a30853c69f9d634bbe",
+  "frozen_check_passed": true,
+  "cases_planned": 200,
+  "cases_run": 200,
+  "retrieval_mode": "embedding",
+  "top_k": 5,
+  "chunking": {
+    "strategy": "section",
+    "max_words": 160,
+    "overlap_words": 40
+  },
+  "provider": "openai",
+  "model_configured": "gpt-6-luna",
+  "models_reported": [
+    "gpt-6-luna"
+  ],
+  "reasoning_effort": "not sent",
+  "embedding_model": "text-embedding-3-small",
+  "corpus_as_of": "2026-12-12",
+  "corpus_fingerprint": "96bc7494fde8ec99",
+  "pricing_checked": "2026-10-28",
+  "git": {
+    "commit": "706dfdfd2ab73666fad79e2b1e8c2e8f15a40944",
+    "uncommitted_changes": false
+  },
+  "versions": {
+    "python": "3.13.16",
+    "ops-assistant": "0.1.0",
+    "openai": "3.40.0",
+    "numpy": "2.5.4"
+  },
+  "platform": "Windows-11-10.0.26320-SP0"
+}
