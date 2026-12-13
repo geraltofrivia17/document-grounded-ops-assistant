@@ -33,7 +33,7 @@ from ops_assistant.llm.base import (
     TextGenerator,
     Usage,
 )
-from ops_assistant.prompting import ANSWER_SCHEMA, INSTRUCTIONS, SCHEMA_NAME, build_prompt
+from ops_assistant.prompting import ANSWER_SCHEMA, SCHEMA_NAME, build_prompt, instructions
 from ops_assistant.retrieval.base import RetrievedChunk, Retriever, SearchResult
 
 logger = logging.getLogger(__name__)
@@ -238,7 +238,9 @@ class AnswerService:
             )
 
         request = GenerationRequest(
-            instructions=INSTRUCTIONS,
+            instructions=instructions(
+                self.settings.corpus.audience, self.settings.corpus.collection
+            ),
             prompt=build_prompt(question, search.items),
             json_schema=ANSWER_SCHEMA,
             schema_name=SCHEMA_NAME,

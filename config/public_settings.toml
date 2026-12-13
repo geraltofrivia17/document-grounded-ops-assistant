@@ -8,6 +8,9 @@
 handbook_dir = "data/public/documents"
 # The fetch date: every page's last edit (effective_date) is on or before it.
 as_of = 2026-12-12
+# Named in the model's instructions (the handbook settings name Fernhollow staff).
+audience = "people asking about their rights at work in the UK"
+collection = "GOV.UK guidance"
 
 [chunking]
 # section: chunks never cross a numbered section. window: fixed windows across sections.

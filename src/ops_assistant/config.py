@@ -26,6 +26,9 @@ class _Frozen(BaseModel):
 class CorpusSettings(_Frozen):
     handbook_dir: Path
     as_of: dt.date
+    # Who asks and what the documents are, as named in the model's instructions.
+    audience: str = "staff of Fernhollow Distribution"
+    collection: str = "handbook"
 
 
 class ChunkingSettings(_Frozen):

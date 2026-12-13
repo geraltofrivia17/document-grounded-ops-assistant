@@ -96,3 +96,15 @@ def test_written_cases_load_and_freeze(tmp_path):
     out.write_text(out.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="changed since it was frozen"):
         check_freeze(out)
+
+
+def test_instructions_name_the_public_collection_not_the_handbook_company():
+    from ops_assistant.prompting import INSTRUCTIONS, instructions
+
+    corpus = load_settings(PUBLIC_SETTINGS, environ={}).corpus
+    text = instructions(corpus.audience, corpus.collection)
+    assert "Fernhollow" not in text and "handbook" not in text
+    assert "GOV.UK guidance passages" in text
+    # The handbook's own instructions are unchanged.
+    default = load_settings(environ={}).corpus
+    assert instructions(default.audience, default.collection) == INSTRUCTIONS
